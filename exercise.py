@@ -355,12 +355,9 @@ class ConsumerGroup:
         num_partitions = self.broker.num_partitions
         assignment = {i: [] for i in range(self.num_consumers)}
 
-        # TODO: Range 방식으로 파티션 할당
-        # 힌트: 파티션을 컨슈머 수로 나누어 순차 할당
-        # 예: 6 파티션, 3 컨슈머 → {0: [0,1], 1: [2,3], 2: [4,5]}
+        # Range 방식으로 파티션 할당
         for partition in range(num_partitions):
-            # TODO: 어떤 컨슈머가 이 파티션을 받을지 결정
-            consumer_index = None  # TODO: 구현하세요
+            consumer_index = partition % self.num_consumers
             assignment[consumer_index].append(partition)
             self.partition_assignment[partition] = consumer_index
 
@@ -391,20 +388,20 @@ def calculate_consumer_lag(
             "status": "healthy" | "warning" | "critical"
         }
     """
-    # TODO: broker.get_end_offsets()로 각 파티션의 끝 오프셋 조회
-    end_offsets = None  # TODO: 구현하세요
+    # broker.get_end_offsets()로 각 파티션의 끝 오프셋 조회
+    end_offsets = broker.get_end_offsets(topic)
 
     partitions = {}
     total_lag = 0
 
     for partition, end_offset in end_offsets.items():
-        # TODO: 커밋된 오프셋 조회
-        # 힌트: broker._committed_offsets[(group_id, topic, partition)] 사용
-        # 없으면 0
-        committed = None  # TODO: 구현하세요
+        # 커밋된 오프셋 조회
+        committed = broker._committed_offsets.get(
+            (group_id, topic, partition), 0
+        )
 
-        # TODO: LAG 계산 (end_offset - committed)
-        lag = None  # TODO: 구현하세요
+        # LAG 계산
+        lag = end_offset - committed
 
         partitions[partition] = {
             "end": end_offset,
@@ -413,11 +410,13 @@ def calculate_consumer_lag(
         }
         total_lag += lag
 
-    # TODO: 상태 판단
-    # total_lag == 0 → "healthy"
-    # total_lag < 100 → "warning"
-    # total_lag >= 100 → "critical"
-    status = None  # TODO: 구현하세요
+    # 상태 판단
+    if total_lag == 0:
+        status = "healthy"
+    elif total_lag < 100:
+        status = "warning"
+    else:
+        status = "critical"
 
     return {
         "partitions": partitions,
