@@ -1,0 +1,29 @@
+# ============================================================
+# Day 07 Kafka Producer/Consumer 실습용 docker-compose.yml
+# ============================================================
+
+services:
+  test:
+    image: day07-kafka-producer-consumer:latest
+    build: .
+    volumes:
+      - .:/app
+    command: pytest -v --tb=short
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+
+  test-single:
+    image: day07-kafka-producer-consumer:latest
+    build: .
+    volumes:
+      - .:/app
+    entrypoint: ["pytest"]
+
+  shell:
+    image: day07-kafka-producer-consumer:latest
+    build: .
+    volumes:
+      - .:/app
+    command: python
+    stdin_open: true
+    tty: true
