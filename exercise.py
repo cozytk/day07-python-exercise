@@ -160,20 +160,24 @@ class SimpleProducer:
         Returns:
             ProducerRecord: 전송 결과
         """
-        # TODO: key를 key_serializer로 직렬화
-        serialized_key = None  # TODO: 구현하세요
+        # key를 key_serializer로 직렬화
+        serialized_key = self.key_serializer(key) if key else None
 
-        # TODO: value를 value_serializer로 직렬화
-        serialized_value = None  # TODO: 구현하세요
+        # value를 value_serializer로 직렬화
+        serialized_value = self.value_serializer(value)
 
-        # TODO: broker.send()를 호출하여 메시지 전송
-        record = None  # TODO: 구현하세요
+        # broker.send()를 호출하여 메시지 전송
+        record = self.broker.send(topic, serialized_key, serialized_value)
 
-        # TODO: 전송 성공 시 _sent_count 증가
-        pass  # TODO: 구현하세요
+        # 전송 성공 시 _sent_count 증가
+        if record.success:
+            self._sent_count += 1
+        else:
+            self._error_count += 1
 
-        # TODO: callback이 있으면 호출 (record를 인자로)
-        pass  # TODO: 구현하세요
+        # callback이 있으면 호출
+        if callback:
+            callback(record)
 
         return record
 
@@ -190,10 +194,12 @@ class SimpleProducer:
         """
         results = []
 
-        # TODO: messages를 순회하며 각 메시지를 send()로 전송
-        # 힌트: 각 message에서 key와 value를 추출
+        # messages를 순회하며 각 메시지를 send()로 전송
         for message in messages:
-            pass  # TODO: 구현하세요
+            key = message.get("key")
+            value = message.get("value")
+            record = self.send(topic, key=key, value=value)
+            results.append(record)
 
         return results
 
