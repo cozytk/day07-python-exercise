@@ -246,21 +246,23 @@ class SimpleConsumer:
         Returns:
             List[Message]: 메시지 리스트
         """
-        # TODO: broker.poll()을 호출하여 메시지 가져오기
-        records = None  # TODO: 구현하세요
+        # broker.poll()을 호출하여 메시지 가져오기
+        records = self.broker.poll(self.topic, self.group_id, max_records)
 
-        # TODO: 가져온 메시지들을 평탄화(flatten)하여 리스트로 반환
-        # 힌트: records는 {partition: [messages]} 형태
+        # 가져온 메시지들을 평탄화
         messages = []
-        # TODO: 구현하세요
+        for partition, msgs in records.items():
+            for msg in msgs:
+                messages.append(msg)
+                # 각 파티션의 마지막 오프셋을 저장
+                self._current_offsets[partition] = msg.offset + 1
 
-        # TODO: 각 파티션의 마지막 오프셋을 _current_offsets에 저장
-        # 힌트: message.offset + 1 (다음에 읽을 위치)
-        # TODO: 구현하세요
-
-        # TODO: 역직렬화된 value로 메시지 업데이트
-        # 힌트: 각 message.value를 value_deserializer로 변환
-        # TODO: 구현하세요
+        # 역직렬화된 value로 메시지 업데이트
+        for message in messages:
+            try:
+                message.value = self.value_deserializer(message.value)
+            except:
+                pass
 
         return messages
 
@@ -268,9 +270,9 @@ class SimpleConsumer:
         """
         현재 오프셋 커밋
         """
-        # TODO: _current_offsets의 각 파티션에 대해 broker.commit() 호출
+        # _current_offsets의 각 파티션에 대해 broker.commit() 호출
         for partition, offset in self._current_offsets.items():
-            pass  # TODO: 구현하세요
+            self.broker.commit(self.topic, self.group_id, partition, offset)
 
     def process_messages(
         self,
