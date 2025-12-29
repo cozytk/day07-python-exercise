@@ -300,15 +300,15 @@ class SimpleConsumer:
                 break
 
             for message in messages:
-                # TODO: handler 함수로 메시지 처리
-                pass  # TODO: 구현하세요
+                # handler 함수로 메시지 처리
+                handler(message)
 
                 count += 1
                 self._processed_count += 1
 
-                # TODO: commit_every마다 커밋 (auto_commit이 False일 때)
+                # commit_every마다 커밋 (auto_commit이 False일 때)
                 if not self.auto_commit and count % commit_every == 0:
-                    pass  # TODO: 구현하세요
+                    self.commit()
 
         # 마지막 커밋
         if not self.auto_commit:
